@@ -1,0 +1,266 @@
+.mood-trends-page {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #1a1d23 0%, #15171c 100%);
+}
+
+.mood-trends-main {
+  padding: 1.5rem 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.mood-trends-header {
+  margin-bottom: 2rem;
+}
+
+.mood-trends-header .back-link {
+  display: inline-block;
+  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+  opacity: 0.9;
+}
+
+.mood-trends-header h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.dashboard-subtitle {
+  color: #8b9199;
+  font-size: 0.95rem;
+}
+
+.analytics-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.kpi-row .stat-card {
+  background: linear-gradient(135deg, #252830 0%, #1e2128 100%);
+  border: 1px solid #3a3f4b;
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.kpi-row .stat-card h3 {
+  font-size: 0.8rem;
+  color: #8b9199;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.kpi-row .stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.chart-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 1.5rem;
+}
+
+.chart-panel {
+  background: linear-gradient(135deg, #252830 0%, #1e2128 100%);
+  border: 1px solid #3a3f4b;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.chart-panel.full-width {
+  grid-column: 1 / -1;
+}
+
+.chart-panel h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+  color: #e4e6eb;
+}
+
+.empty-chart {
+  color: #6b7280;
+  text-align: center;
+  padding: 2.5rem;
+  font-size: 0.95rem;
+}
+
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.bar-label {
+  min-width: 75px;
+  font-size: 0.9rem;
+}
+
+.bar-track {
+  flex: 1;
+  height: 28px;
+  background: #1a1d23;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.4s ease;
+}
+
+.bar-meta {
+  min-width: 65px;
+  text-align: right;
+  font-size: 0.85rem;
+  color: #8b9199;
+}
+
+.pie-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.pie-chart {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pie-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  max-height: 160px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.timeline-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  height: 140px;
+  padding-top: 2rem;
+}
+
+.timeline-bar-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.timeline-bar {
+  width: 100%;
+  min-height: 4px;
+  background: linear-gradient(180deg, #4a90d9, #6ba3e8);
+  border-radius: 4px 4px 0 0;
+  transition: height 0.3s ease;
+}
+
+.timeline-label {
+  font-size: 0.75rem;
+  color: #8b9199;
+}
+
+.timeline-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #e4e6eb;
+}
+
+.activity-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.table-header {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  padding: 0.75rem 0;
+  font-size: 0.8rem;
+  color: #8b9199;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid #3a3f4b;
+}
+
+.table-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  padding: 0.75rem 0;
+  font-size: 0.9rem;
+  border-bottom: 1px solid #2a2e36;
+  align-items: center;
+}
+
+.table-row:last-child {
+  border-bottom: none;
+}
+
+.mood-badge {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  width: fit-content;
+}
+
+@media (max-width: 900px) {
+  .kpi-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .chart-row {
+    grid-template-columns: 1fr;
+  }
+
+  .pie-wrapper {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 600px) {
+  .kpi-row {
+    grid-template-columns: 1fr;
+  }
+
+  .mood-trends-main {
+    padding: 1rem;
+  }
+}

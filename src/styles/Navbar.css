@@ -1,0 +1,45 @@
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background: #252830;
+  border-bottom: 1px solid #3a3f4b;
+}
+
+.navbar-brand {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #e4e6eb;
+}
+
+.navbar-brand:hover {
+  text-decoration: none;
+  color: #7eb8da;
+}
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.navbar-user {
+  font-size: 0.9rem;
+  color: #a0a4ab;
+}
+
+.logout-btn {
+  padding: 0.4rem 0.8rem;
+  background: transparent;
+  border: 1px solid #3a3f4b;
+  border-radius: 6px;
+  color: #a0a4ab;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  background: #3a3f4b;
+  color: #e4e6eb;
+}

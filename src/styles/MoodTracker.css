@@ -1,0 +1,97 @@
+.mood-tracker-page {
+  min-height: 100vh;
+}
+
+.mood-tracker-main {
+  padding: 1.5rem;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.mood-tracker-header {
+  margin-bottom: 1.5rem;
+}
+
+.mood-tracker-header h2 {
+  font-size: 1.5rem;
+}
+
+.mood-tracker-content {
+  background: #252830;
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 1px solid #3a3f4b;
+}
+
+.mood-form label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.mood-select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #3a3f4b;
+  border-radius: 8px;
+  background: #1a1d23;
+  color: #e4e6eb;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+
+.mood-select:focus {
+  outline: none;
+  border-color: #7eb8da;
+}
+
+.save-mood-btn {
+  padding: 0.75rem 1.5rem;
+  background: #4a90d9;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+}
+
+.save-mood-btn:hover {
+  background: #5a9fe9;
+}
+
+.mood-history {
+  margin-top: 2rem;
+}
+
+.mood-history h3 {
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+
+.mood-list {
+  list-style: none;
+}
+
+.mood-entry {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem;
+  border-bottom: 1px solid #3a3f4b;
+}
+
+.mood-entry:last-child {
+  border-bottom: none;
+}
+
+.mood-name {
+  font-weight: 500;
+}
+
+.mood-date {
+  font-size: 0.85rem;
+  color: #a0a4ab;
+}
+
+.empty-state {
+  color: #6b7280;
+  padding: 1rem 0;
+}

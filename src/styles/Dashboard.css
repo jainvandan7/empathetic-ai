@@ -1,0 +1,125 @@
+.dashboard-page {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #1a1d23 0%, #15171c 100%);
+}
+
+.dashboard-main {
+  padding: 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.dashboard-hero {
+  background: linear-gradient(135deg, #252830 0%, #1e2128 100%);
+  border: 1px solid #3a3f4b;
+  border-radius: 16px;
+  padding: 2.5rem;
+  margin-bottom: 2.5rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.dashboard-hero h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.hero-subtitle {
+  color: #8b9199;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.quick-stats {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  background: rgba(74, 144, 217, 0.15);
+  color: #7eb8da;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.stat-pill strong {
+  color: #e4e6eb;
+}
+
+.stat-link {
+  font-size: 0.9rem;
+  color: #7eb8da;
+}
+
+.stat-link:hover {
+  text-decoration: none;
+  color: #9ec9eb;
+}
+
+.features-section h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+  color: #a0a4ab;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 700px) {
+  .dashboard-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 900px) {
+  .dashboard-cards {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.dashboard-card {
+  background: linear-gradient(135deg, #252830 0%, #1e2128 100%);
+  border: 1px solid #3a3f4b;
+  padding: 1.5rem;
+  border-radius: 12px;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 130px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.dashboard-card:hover,
+.dashboard-card.hovered {
+  transform: translateY(-3px);
+  border-color: #4a90d9;
+  box-shadow: 0 8px 24px rgba(74, 144, 217, 0.15);
+  text-decoration: none;
+}
+
+.card-icon {
+  font-size: 1.5rem;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.dashboard-card h3 {
+  font-size: 1.1rem;
+  margin-bottom: 0;
+}
+
+.dashboard-card p {
+  font-size: 0.85rem;
+  color: #8b9199;
+  margin: 0;
+}
