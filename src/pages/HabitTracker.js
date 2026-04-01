@@ -2,21 +2,19 @@ import { useReducer, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useUser } from '../context/UserContext';
-import { getHabits, getHabitStats, addHabit, toggleHabit, removeHabit } from '../api/client';
+import { getHabits, getHabitStats, addHabit, toggleHabit, removeHabit, getExportUrl } from '../api/client';
 import '../styles/HabitTracker.css';
 
+/**
+ * useReducer for complex habit state management
+ */
 const habitReducer = (state, action) => {
   switch (action.type) {
-    case 'SET':
-      return action.payload;
-    case 'ADD':
-      return [...state, action.payload];
-    case 'TOGGLE':
-      return state.map(h => h.id === action.payload.id ? { ...h, done: action.payload.done } : h);
-    case 'REMOVE':
-      return state.filter(h => h.id !== action.payload);
-    default:
-      return state;
+    case 'SET': return action.payload;
+    case 'ADD': return [...state, action.payload];
+    case 'TOGGLE': return state.map(h => h.id === action.payload.id ? { ...h, done: action.payload.done } : h);
+    case 'REMOVE': return state.filter(h => h.id !== action.payload);
+    default: return state;
   }
 };
 
@@ -47,10 +45,7 @@ function HabitTracker() {
   useEffect(() => {
     if (credentials) {
       setLoading(true);
-      Promise.all([
-        getHabits(credentials),
-        getHabitStats(credentials)
-      ])
+      Promise.all([getHabits(credentials), getHabitStats(credentials)])
         .then(([habitsData, statsData]) => {
           dispatch({ type: 'SET', payload: habitsData });
           setStats(statsData);
@@ -71,9 +66,7 @@ function HabitTracker() {
       const saved = await addHabit(credentials, text);
       dispatch({ type: 'ADD', payload: saved });
       refreshStats();
-    } catch (err) {
-      setInput(text);
-    }
+    } catch { setInput(text); }
   };
 
   const handleToggle = async (habit) => {
@@ -99,6 +92,9 @@ function HabitTracker() {
 
   const calendarDays = getCalendarDays();
   const todayStr = new Date().toISOString().split('T')[0];
+  const doneToday = habits.filter(h => h.done).length;
+  const totalHabits = habits.length;
+  const pct = totalHabits > 0 ? Math.round((doneToday / totalHabits) * 100) : 0;
 
   if (loading) {
     return (
@@ -129,7 +125,16 @@ function HabitTracker() {
             <span className="habit-stat-value">{stats?.streak ?? 0}</span>
             <span className="habit-stat-label">Day Streak</span>
           </div>
-          {stats?.awards?.length > 0 && (
+          <div className="daily-progress">
+            <span className="progress-text">{doneToday}/{totalHabits} completed today ({pct}%)</span>
+            <div className="progress-bar-track">
+              <div className="progress-bar-fill" style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+        </div>
+
+        {stats?.awards?.length > 0 && (
+          <div className="habit-stats-row">
             <div className="habit-awards">
               {stats.awards.map(a => (
                 <div key={a.id} className="award-badge" title={a.desc}>
@@ -137,26 +142,26 @@ function HabitTracker() {
                 </div>
               ))}
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         <div className="habit-calendar-section">
-          <h3>Activity Calendar</h3>
+          <h3>Activity Calendar (Last 28 Days)</h3>
           <div className="habit-calendar">
-            {calendarDays.map((d) => {
+            {calendarDays.map(d => {
               const dateStr = d.toISOString().split('T')[0];
-              const completions = stats?.byDate?.[dateStr] ?? [];
-              const count = completions.length;
+              const dayCompletions = stats?.byDate?.[dateStr] ?? [];
+              const count = dayCompletions.length;
               const isToday = dateStr === todayStr;
+              const level = count === 0 ? '' : count >= totalHabits && totalHabits > 0 ? 'perfect' : 'partial';
 
               return (
                 <div
                   key={dateStr}
-                  className={`calendar-day ${count > 0 ? 'completed' : ''} ${isToday ? 'today' : ''}`}
+                  className={`calendar-day ${level} ${isToday ? 'today' : ''}`}
                   title={`${d.toLocaleDateString()}: ${count} habit${count !== 1 ? 's' : ''} done`}
                 >
                   <span className="day-num">{d.getDate()}</span>
-                  {count > 0 && <span className="day-dot">●</span>}
                 </div>
               );
             })}
@@ -179,19 +184,20 @@ function HabitTracker() {
             {habits.length === 0 ? (
               <p className="empty-state">No habits yet. Add one above.</p>
             ) : (
-              habits.map((habit) => (
+              habits.map(habit => (
                 <li key={habit.id} className={`habit-item ${habit.done ? 'done' : ''}`}>
-                  <input
-                    type="checkbox"
-                    checked={habit.done}
-                    onChange={() => handleToggle(habit)}
-                  />
+                  <input type="checkbox" checked={habit.done} onChange={() => handleToggle(habit)} />
                   <span className="habit-text">{habit.text}</span>
                   <button onClick={() => handleRemove(habit.id)} className="remove-btn">Remove</button>
                 </li>
               ))
             )}
           </ul>
+          {habits.length > 0 && (
+            <a href={getExportUrl('habits', credentials)} className="export-habits-btn" download>
+              Export CSV
+            </a>
+          )}
         </div>
       </main>
     </div>

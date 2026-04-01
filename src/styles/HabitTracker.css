@@ -1,34 +1,26 @@
-.habit-tracker-page {
-  min-height: 100vh;
-  background: linear-gradient(180deg, #1a1d23 0%, #15171c 100%);
-}
+.habit-tracker-page { min-height: 100vh; }
 
 .habit-tracker-main {
   padding: 1.5rem;
-  max-width: 640px;
+  max-width: 680px;
   margin: 0 auto;
 }
 
-.habit-tracker-header {
-  margin-bottom: 1.5rem;
-}
-
-.habit-tracker-header h2 {
-  font-size: 1.5rem;
-}
+.habit-tracker-header { margin-bottom: 1.5rem; }
+.habit-tracker-header h2 { font-size: 1.5rem; }
 
 .habit-stats-row {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 1rem;
   margin-bottom: 1.5rem;
   flex-wrap: wrap;
 }
 
 .habit-stat-card {
-  background: linear-gradient(135deg, #252830 0%, #1e2128 100%);
-  border: 1px solid #3a3f4b;
-  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 1rem 1.5rem;
   display: flex;
   flex-direction: column;
@@ -39,12 +31,46 @@
 .habit-stat-value {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #4ade80;
+  color: var(--green);
 }
 
 .habit-stat-label {
-  font-size: 0.8rem;
-  color: #8b9199;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.daily-progress {
+  flex: 1;
+  min-width: 160px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.progress-text {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.progress-bar-track {
+  height: 8px;
+  background: var(--bg-input);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s;
+  background: linear-gradient(90deg, var(--accent), var(--green));
 }
 
 .habit-awards {
@@ -54,18 +80,21 @@
 }
 
 .award-badge {
-  background: linear-gradient(135deg, #f59e0b33 0%, #f59e0b22 100%);
-  border: 1px solid #f59e0b;
-  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--yellow-glow);
+  border: 1px solid var(--yellow);
+  border-radius: var(--radius-sm);
   padding: 0.4rem 0.75rem;
   font-size: 0.8rem;
-  color: #fbbf24;
+  color: var(--yellow);
 }
 
 .habit-calendar-section {
-  background: linear-gradient(135deg, #252830 0%, #1e2128 100%);
-  border: 1px solid #3a3f4b;
-  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 1.25rem;
   margin-bottom: 1.5rem;
 }
@@ -87,37 +116,37 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: #1a1d23;
-  border-radius: 8px;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
   font-size: 0.7rem;
-  color: #6b7280;
-  position: relative;
+  color: var(--text-muted);
+  border: 1px solid transparent;
 }
 
-.calendar-day.completed {
-  background: rgba(74, 222, 128, 0.2);
-  border: 1px solid #4ade80;
-  color: #4ade80;
+.calendar-day.perfect {
+  background: var(--green-glow);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.calendar-day.partial {
+  background: var(--yellow-glow);
+  border-color: var(--yellow);
+  color: var(--yellow);
 }
 
 .calendar-day.today {
-  outline: 2px solid #4a90d9;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
-.day-num {
-  font-size: 0.65rem;
-}
-
-.day-dot {
-  font-size: 0.5rem;
-  margin-top: 0.1rem;
-}
+.day-num { font-size: 0.65rem; }
 
 .habit-tracker-content {
-  background: linear-gradient(135deg, #252830 0%, #1e2128 100%);
+  background: var(--bg-card);
   padding: 1.5rem;
-  border-radius: 12px;
-  border: 1px solid #3a3f4b;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
 }
 
 .habit-input-area {
@@ -129,67 +158,76 @@
 .habit-input {
   flex: 1;
   padding: 0.75rem 1rem;
-  border: 1px solid #3a3f4b;
-  border-radius: 8px;
-  background: #1a1d23;
-  color: #e4e6eb;
-  font-size: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  transition: border-color 0.2s;
 }
 
 .habit-input:focus {
   outline: none;
-  border-color: #7eb8da;
+  border-color: var(--accent);
 }
 
 .add-habit-btn {
   padding: 0.75rem 1.25rem;
-  background: #4a90d9;
+  background: var(--accent);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: white;
+  font-weight: 500;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
-.add-habit-btn:hover {
-  background: #5a9fe9;
-}
+.add-habit-btn:hover { background: var(--accent-hover); }
 
-.habit-list {
-  list-style: none;
-}
+.habit-list { list-style: none; }
 
 .habit-item {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.75rem;
-  border-bottom: 1px solid #3a3f4b;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
 }
 
-.habit-item:last-child {
-  border-bottom: none;
-}
-
-.habit-item.done .habit-text {
-  text-decoration: line-through;
-  color: #6b7280;
-}
-
-.habit-text {
-  flex: 1;
-}
+.habit-item:last-child { border-bottom: none; }
+.habit-item.done .habit-text { text-decoration: line-through; color: var(--text-muted); }
+.habit-text { flex: 1; }
 
 .remove-btn {
   padding: 0.35rem 0.75rem;
   background: transparent;
-  border: 1px solid #5a5f6b;
-  border-radius: 6px;
-  color: #a0a4ab;
-  font-size: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 0.8rem;
   cursor: pointer;
+  transition: all 0.2s;
 }
 
 .remove-btn:hover {
-  background: #3a3f4b;
-  color: #e4e6eb;
+  background: var(--red-glow);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.export-habits-btn {
+  margin-top: 1rem;
+  padding: 0.4rem 0.8rem;
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.export-habits-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-hover);
 }

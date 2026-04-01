@@ -21,9 +21,9 @@ export function MoodProvider({ children }) {
     }
   }, [credentials]);
 
-  const addMood = async (mood) => {
+  const addMood = async (mood, source = 'manual', note = '') => {
     if (!credentials) return;
-    const saved = await apiAddMood(credentials, mood);
+    const saved = await apiAddMood(credentials, mood, source, note);
     setMoods(prev => [...prev, saved]);
   };
 
@@ -36,8 +36,6 @@ export function MoodProvider({ children }) {
 
 export function useMoods() {
   const context = useContext(MoodContext);
-  if (!context) {
-    throw new Error('useMoods must be used within MoodProvider');
-  }
+  if (!context) throw new Error('useMoods must be used within MoodProvider');
   return context;
 }

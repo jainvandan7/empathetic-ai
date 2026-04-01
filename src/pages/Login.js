@@ -41,11 +41,15 @@ function Login() {
     <div className="login-page">
       <div className="login-card">
         <h1>Empathetic AI</h1>
-        <p className="login-subtitle">Enter username and PIN</p>
+        <p className="login-subtitle">Your personal mental wellness companion</p>
+        <p className="login-tagline">
+          Track your mood, build healthy habits, and chat with an AI that truly listens.
+          Your data stays private and anonymous.
+        </p>
         <form onSubmit={handleSubmit}>
           <input
             type="text"
-            placeholder="Username"
+            placeholder="Choose a username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             className="login-input"
@@ -64,7 +68,7 @@ function Login() {
           />
           {error && <p className="login-error">{error}</p>}
           <button type="submit" className="login-btn" disabled={loading}>
-            {loading ? '...' : 'Enter'}
+            {loading ? 'Signing in...' : 'Get Started'}
           </button>
         </form>
       </div>

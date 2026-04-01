@@ -2,65 +2,102 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useUser } from '../context/UserContext';
+import { useMoods } from '../context/MoodContext';
 import { getMessages, sendMessage } from '../api/client';
 import '../styles/Chatbot.css';
+
+const QUICK_REPLIES = [
+  "I'm feeling down today",
+  "I need some motivation",
+  "Help me relax",
+  "I'm stressed about work",
+  "Tell me something positive"
+];
 
 /**
  * React Hooks: useState, useEffect, useRef
  */
 function Chatbot() {
   const { credentials } = useUser();
+  const { addMood } = useMoods();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [initLoading, setInitLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [detectedMood, setDetectedMood] = useState(null);
+  const [moodOverride, setMoodOverride] = useState('');
   const chatEndRef = useRef(null);
+  const chatTopRef = useRef(null);
+  const lastUserMsgRef = useRef('');
 
   const scrollToBottom = () => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+  useEffect(() => { scrollToBottom(); }, [messages]);
 
   useEffect(() => {
-    if (credentials) {
-      getMessages(credentials)
-        .then(data => setMessages(data))
-        .catch(() => setMessages([]))
-        .finally(() => setInitLoading(false));
-    } else {
-      setInitLoading(false);
-    }
+    if (!credentials) { setInitLoading(false); return; }
+    getMessages(credentials, 1)
+      .then(data => {
+        setMessages(data.messages || []);
+        setHasMore(data.hasMore || false);
+        setPage(1);
+      })
+      .catch(() => setMessages([]))
+      .finally(() => setInitLoading(false));
   }, [credentials]);
 
-  const handleSend = async () => {
-    if (!input.trim()) return;
+  const loadMore = async () => {
+    const nextPage = page + 1;
+    try {
+      const data = await getMessages(credentials, nextPage);
+      setMessages(prev => [...(data.messages || []), ...prev]);
+      setHasMore(data.hasMore || false);
+      setPage(nextPage);
+    } catch { /* ignore */ }
+  };
 
-    const userMsg = { text: input.trim(), sender: 'user' };
+  const handleSend = async (text) => {
+    const content = (text || input).trim();
+    if (!content) return;
+
+    const userMsg = { text: content, sender: 'user', time: new Date().toISOString() };
     setMessages(prev => [...prev, userMsg]);
     setInput('');
     setError(null);
     setLoading(true);
+    setDetectedMood(null);
 
     try {
-      const reply = await sendMessage(credentials, userMsg.text);
-      setMessages(prev => [...prev, { text: reply.text, sender: 'ai' }]);
-    } catch (err) {
+      const reply = await sendMessage(credentials, content);
+      setMessages(prev => [...prev, { text: reply.text, sender: 'ai', time: reply.time }]);
+      if (reply.detectedMood) {
+        setDetectedMood(reply.detectedMood);
+        lastUserMsgRef.current = content;
+      }
+    } catch {
       setError('Could not send message. Try again.');
-      setMessages(prev => prev.filter(m => m !== userMsg));
+      setMessages(prev => prev.slice(0, -1));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      handleSend();
-    }
+  const confirmMood = async (mood) => {
+    try {
+      await addMood(mood, 'chatbot', lastUserMsgRef.current);
+    } catch { /* ignore */ }
+    setDetectedMood(null);
+    setMoodOverride('');
+  };
+
+  const formatTime = (t) => {
+    if (!t) return '';
+    return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
   if (initLoading) {
@@ -84,31 +121,79 @@ function Chatbot() {
         </div>
         {error && <p className="chat-error">{error}</p>}
         <div className="chat-container">
-          <div className="chat-messages">
+          <div className="chat-messages" ref={chatTopRef}>
+            {hasMore && (
+              <div className="load-more-wrap">
+                <button onClick={loadMore} className="load-more-btn">Load older messages</button>
+              </div>
+            )}
             {messages.length === 0 && !loading && (
               <p className="chat-placeholder">Send a message to start the conversation.</p>
             )}
             {messages.map((msg, i) => (
               <div key={i} className={`chat-bubble ${msg.sender}`}>
                 {msg.text}
+                <div className="msg-time">{formatTime(msg.time)}</div>
               </div>
             ))}
             {loading && (
-              <div className="chat-bubble ai loading">Thinking...</div>
+              <div className="typing-indicator">
+                <span className="typing-dot" />
+                <span className="typing-dot" />
+                <span className="typing-dot" />
+              </div>
             )}
             <div ref={chatEndRef} />
           </div>
+
+          {detectedMood && (
+            <div className="mood-banner">
+              <span>Detected mood: <strong>{detectedMood}</strong></span>
+              {!moodOverride ? (
+                <>
+                  <button onClick={() => confirmMood(detectedMood)} className="mood-confirm-btn">Log it</button>
+                  <button onClick={() => setMoodOverride('show')} className="mood-change-btn">Change</button>
+                  <button onClick={() => setDetectedMood(null)} className="mood-change-btn">Dismiss</button>
+                </>
+              ) : (
+                <>
+                  <select
+                    value={moodOverride === 'show' ? '' : moodOverride}
+                    onChange={(e) => setMoodOverride(e.target.value)}
+                    className="mood-change-select"
+                  >
+                    <option value="">Pick mood</option>
+                    {['Happy', 'Sad', 'Calm', 'Anxious', 'Stressed', 'Excited', 'Tired', 'Neutral'].map(m => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                  {moodOverride && moodOverride !== 'show' && (
+                    <button onClick={() => confirmMood(moodOverride)} className="mood-confirm-btn">Log it</button>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
+          {messages.length === 0 && !loading && (
+            <div className="quick-replies">
+              {QUICK_REPLIES.map(q => (
+                <button key={q} onClick={() => handleSend(q)} className="quick-reply-chip">{q}</button>
+              ))}
+            </div>
+          )}
+
           <div className="chat-input-area">
             <input
               type="text"
               placeholder="Type your message..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSend(); } }}
               className="chat-input"
               disabled={loading}
             />
-            <button onClick={handleSend} className="send-btn" disabled={loading}>
+            <button onClick={() => handleSend()} className="send-btn" disabled={loading || !input.trim()}>
               Send
             </button>
           </div>

@@ -6,18 +6,23 @@ import Chatbot from './pages/Chatbot';
 import MoodTracker from './pages/MoodTracker';
 import HabitTracker from './pages/HabitTracker';
 import MoodTrends from './pages/MoodTrends';
+import WeeklyGoals from './pages/WeeklyGoals';
+import CrisisResources from './pages/CrisisResources';
 
 function App() {
   const { credentials } = useUser();
+  const auth = credentials;
 
   return (
     <Routes>
-      <Route path="/" element={credentials ? <Navigate to="/dashboard" replace /> : <Login />} />
-      <Route path="/dashboard" element={credentials ? <Dashboard /> : <Navigate to="/" replace />} />
-      <Route path="/chatbot" element={credentials ? <Chatbot /> : <Navigate to="/" replace />} />
-      <Route path="/mood-tracker" element={credentials ? <MoodTracker /> : <Navigate to="/" replace />} />
-      <Route path="/habit-tracker" element={credentials ? <HabitTracker /> : <Navigate to="/" replace />} />
-      <Route path="/mood-trends" element={credentials ? <MoodTrends /> : <Navigate to="/" replace />} />
+      <Route path="/" element={auth ? <Navigate to="/dashboard" replace /> : <Login />} />
+      <Route path="/dashboard" element={auth ? <Dashboard /> : <Navigate to="/" replace />} />
+      <Route path="/chatbot" element={auth ? <Chatbot /> : <Navigate to="/" replace />} />
+      <Route path="/mood-tracker" element={auth ? <MoodTracker /> : <Navigate to="/" replace />} />
+      <Route path="/habit-tracker" element={auth ? <HabitTracker /> : <Navigate to="/" replace />} />
+      <Route path="/mood-trends" element={auth ? <MoodTrends /> : <Navigate to="/" replace />} />
+      <Route path="/weekly-goals" element={auth ? <WeeklyGoals /> : <Navigate to="/" replace />} />
+      <Route path="/crisis" element={auth ? <CrisisResources /> : <Navigate to="/" replace />} />
     </Routes>
   );
 }

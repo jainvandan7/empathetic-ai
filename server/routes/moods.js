@@ -14,7 +14,9 @@ router.get('/', requireAuth, async (req, res) => {
 
     const formatted = moods.map(m => ({
       mood: m.mood,
-      date: m.date.toISOString(),
+      date: m.date instanceof Date ? m.date.toISOString() : m.date,
+      source: m.source || 'manual',
+      note: m.note || '',
       _id: m._id
     }));
 
@@ -27,15 +29,15 @@ router.get('/', requireAuth, async (req, res) => {
 
 router.post('/', requireAuth, async (req, res) => {
   try {
-    const { mood } = req.body;
-    if (!mood || !mood.trim()) {
-      return res.status(400).json({ error: 'Mood required' });
-    }
+    const { mood, source, note } = req.body;
+    if (!mood?.trim()) return res.status(400).json({ error: 'Mood required' });
 
     const db = getDB();
     const doc = {
       userId: req.userId,
       mood: mood.trim(),
+      source: source || 'manual',
+      note: note?.trim() || '',
       date: new Date()
     };
 
@@ -44,6 +46,8 @@ router.post('/', requireAuth, async (req, res) => {
     res.status(201).json({
       mood: doc.mood,
       date: doc.date.toISOString(),
+      source: doc.source,
+      note: doc.note,
       _id: result.insertedId
     });
   } catch (err) {
