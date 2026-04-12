@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useUser } from '../context/UserContext';
 import { useMoods } from '../context/MoodContext';
-import { getMessages, sendMessage } from '../api/client';
+import { getMessages, sendMessage, saveChatMoodPair } from '../api/client';
 import '../styles/Chatbot.css';
+
+const MOOD_OPTIONS = ['Happy', 'Sad', 'Calm', 'Anxious', 'Stressed', 'Excited', 'Tired', 'Neutral'];
 
 const QUICK_REPLIES = [
   "I'm feeling down today",
@@ -29,6 +31,11 @@ function Chatbot() {
   const [hasMore, setHasMore] = useState(false);
   const [detectedMood, setDetectedMood] = useState(null);
   const [moodOverride, setMoodOverride] = useState('');
+  const [beforeChatMood, setBeforeChatMood] = useState(null);
+  const [afterChatMood, setAfterChatMood] = useState(null);
+  const [skipBeforeAfter, setSkipBeforeAfter] = useState(false);
+  const [pairSaving, setPairSaving] = useState(false);
+  const [pairSavedMsg, setPairSavedMsg] = useState('');
   const chatEndRef = useRef(null);
   const chatTopRef = useRef(null);
   const lastUserMsgRef = useRef('');
@@ -95,6 +102,23 @@ function Chatbot() {
     setMoodOverride('');
   };
 
+  const saveMoodPair = async () => {
+    if (!beforeChatMood || !afterChatMood || pairSaving) return;
+    setPairSaving(true);
+    setPairSavedMsg('');
+    try {
+      await saveChatMoodPair(credentials, beforeChatMood, afterChatMood);
+      setPairSavedMsg('Saved to Analytics.');
+      setBeforeChatMood(null);
+      setAfterChatMood(null);
+      setTimeout(() => setPairSavedMsg(''), 4000);
+    } catch {
+      setPairSavedMsg('Could not save — check connection and try again.');
+    } finally {
+      setPairSaving(false);
+    }
+  };
+
   const formatTime = (t) => {
     if (!t) return '';
     return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -121,6 +145,87 @@ function Chatbot() {
         </div>
         {error && <p className="chat-error">{error}</p>}
         <div className="chat-container">
+          {skipBeforeAfter ? (
+            <div className="chat-mood-strip chat-mood-strip-compact muted">
+              <span>Before/after check-ins are hidden.</span>
+              <button type="button" className="chat-mood-change" onClick={() => setSkipBeforeAfter(false)}>
+                Show check-ins
+              </button>
+            </div>
+          ) : (
+            <div className="chat-mood-panel">
+              <div className="chat-mood-panel-head">
+                <p className="chat-mood-panel-title">Mood check-in (Analytics)</p>
+                <button type="button" className="chat-mood-skip" onClick={() => { setSkipBeforeAfter(true); setPairSavedMsg(''); }}>
+                  Hide
+                </button>
+              </div>
+              <p className="chat-mood-strip-label">
+                Tap a mood for <strong>before</strong> you chat, then one for <strong>after</strong>. Change either anytime, then save.
+              </p>
+
+              <div className="chat-mood-row">
+                <span className="chat-mood-row-label">Before chat</span>
+                <div className="chat-mood-chips">
+                  {MOOD_OPTIONS.map(m => (
+                    <button
+                      key={m}
+                      type="button"
+                      className={`chat-mood-chip ${beforeChatMood === m ? 'chat-mood-chip-selected' : ''}`}
+                      disabled={pairSaving}
+                      onClick={() => setBeforeChatMood(m)}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className={`chat-mood-row ${beforeChatMood ? '' : 'chat-mood-row-muted'}`}>
+                <span className="chat-mood-row-label">After chat</span>
+                {!beforeChatMood ? (
+                  <p className="chat-mood-row-hint">Choose a &quot;before&quot; mood first — then pick how you feel after.</p>
+                ) : (
+                  <div className="chat-mood-chips">
+                    {MOOD_OPTIONS.map(m => (
+                      <button
+                        key={m}
+                        type="button"
+                        className={`chat-mood-chip ${afterChatMood === m ? 'chat-mood-chip-selected' : ''}`}
+                        disabled={pairSaving}
+                        onClick={() => setAfterChatMood(m)}
+                      >
+                        {m}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="chat-mood-panel-actions">
+                <button
+                  type="button"
+                  className="chat-mood-save-btn"
+                  disabled={!beforeChatMood || !afterChatMood || pairSaving}
+                  onClick={saveMoodPair}
+                >
+                  {pairSaving ? 'Saving…' : 'Save check-in'}
+                </button>
+                {(beforeChatMood || afterChatMood) && (
+                  <button
+                    type="button"
+                    className="chat-mood-clear-btn"
+                    disabled={pairSaving}
+                    onClick={() => { setBeforeChatMood(null); setAfterChatMood(null); setPairSavedMsg(''); }}
+                  >
+                    Clear both
+                  </button>
+                )}
+              </div>
+              {pairSavedMsg && <p className={`chat-mood-saved-msg ${pairSavedMsg.startsWith('Could') ? 'chat-mood-saved-msg-error' : ''}`}>{pairSavedMsg}</p>}
+            </div>
+          )}
+
           <div className="chat-messages" ref={chatTopRef}>
             {hasMore && (
               <div className="load-more-wrap">
@@ -163,7 +268,7 @@ function Chatbot() {
                     className="mood-change-select"
                   >
                     <option value="">Pick mood</option>
-                    {['Happy', 'Sad', 'Calm', 'Anxious', 'Stressed', 'Excited', 'Tired', 'Neutral'].map(m => (
+                    {MOOD_OPTIONS.map(m => (
                       <option key={m} value={m}>{m}</option>
                     ))}
                   </select>

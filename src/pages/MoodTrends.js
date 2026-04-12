@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import StatCard from '../components/StatCard';
 import { useMoods } from '../context/MoodContext';
 import { useUser } from '../context/UserContext';
-import { getExportUrl } from '../api/client';
+import { getExportUrl, getChatMoodPairs } from '../api/client';
 import '../styles/MoodTrends.css';
 
 const MOOD_COLORS = {
@@ -15,6 +15,13 @@ const DEFAULT_COLORS = ['#4a90d9', '#7eb8da', '#a78bfa', '#f59e0b', '#4ade80', '
 const POSITIVE = ['Happy', 'Calm', 'Excited'];
 const NEGATIVE = ['Sad', 'Anxious', 'Stressed', 'Tired'];
 
+const MOOD_ORDER = ['Happy', 'Sad', 'Calm', 'Anxious', 'Stressed', 'Excited', 'Tired', 'Neutral'];
+
+/** Higher = more positive — used only to summarize before vs after chat sessions */
+const MOOD_VALENCE = {
+  Happy: 8, Excited: 7, Calm: 6, Neutral: 5, Tired: 4, Sad: 3, Anxious: 2, Stressed: 1
+};
+
 function getMoodColor(mood, index) {
   return MOOD_COLORS[mood] || DEFAULT_COLORS[index % DEFAULT_COLORS.length];
 }
@@ -22,7 +29,68 @@ function getMoodColor(mood, index) {
 function MoodTrends() {
   const { moods } = useMoods();
   const { credentials } = useUser();
-  const [hoveredEntry, setHoveredEntry] = useState(null);
+  const [chatPairs, setChatPairs] = useState([]);
+
+  useEffect(() => {
+    if (!credentials) {
+      setChatPairs([]);
+      return;
+    }
+    getChatMoodPairs(credentials)
+      .then(setChatPairs)
+      .catch(() => setChatPairs([]));
+  }, [credentials]);
+
+  const chatImpact = useMemo(() => {
+    const n = chatPairs.length;
+    if (n === 0) {
+      return {
+        pairCount: 0,
+        improvedPct: 0,
+        avgBefore: 0,
+        avgAfter: 0,
+        rows: [],
+        maxBar: 1
+      };
+    }
+
+    let improved = 0;
+    let sumB = 0;
+    let sumA = 0;
+    const beforeCounts = {};
+    const afterCounts = {};
+    MOOD_ORDER.forEach(m => {
+      beforeCounts[m] = 0;
+      afterCounts[m] = 0;
+    });
+
+    chatPairs.forEach(({ beforeMood, afterMood }) => {
+      const vb = MOOD_VALENCE[beforeMood] ?? 0;
+      const va = MOOD_VALENCE[afterMood] ?? 0;
+      sumB += vb;
+      sumA += va;
+      if (va > vb) improved++;
+      if (beforeCounts[beforeMood] !== undefined) beforeCounts[beforeMood]++;
+      if (afterCounts[afterMood] !== undefined) afterCounts[afterMood]++;
+    });
+
+    const maxBar = Math.max(1, ...MOOD_ORDER.map(m => Math.max(beforeCounts[m], afterCounts[m])));
+
+    const rows = MOOD_ORDER.map(mood => ({
+      mood,
+      before: beforeCounts[mood],
+      after: afterCounts[mood]
+    }));
+
+    return {
+      pairCount: n,
+      improvedPct: Math.round((improved / n) * 100),
+      avgBefore: (sumB / n).toFixed(1),
+      avgAfter: (sumA / n).toFixed(1),
+      rows,
+      maxBar
+    };
+  }, [chatPairs]);
 
   const analysis = useMemo(() => {
     const counts = {};
@@ -181,6 +249,64 @@ function MoodTrends() {
             </div>
           )}
 
+          <div className="chart-panel full-width chat-impact-panel">
+            <h3>Mood before vs after chat</h3>
+            <p className="chat-impact-intro">
+              On the Chat page, pick a mood for before and after your conversation, then tap <strong>Save check-in</strong>. We compare those saved pairs here.
+              Higher average &quot;after&quot; scores mean your self-reported mood tended to move in a more positive direction.
+            </p>
+            {chatImpact.pairCount === 0 ? (
+              <div className="empty-chart">
+                No chat check-ins yet. Open <Link to="/chatbot">Chat</Link>, choose <strong>Before</strong> and <strong>After</strong> moods, then press <strong>Save check-in</strong>.
+              </div>
+            ) : (
+              <>
+                <div className="kpi-row chat-impact-kpis">
+                  <StatCard label="Chat check-ins" value={chatImpact.pairCount} />
+                  <StatCard label="Sessions with brighter mood after" value={`${chatImpact.improvedPct}%`} />
+                  <StatCard label="Avg. wellbeing before" value={chatImpact.avgBefore} />
+                  <StatCard label="Avg. wellbeing after" value={chatImpact.avgAfter} />
+                </div>
+                <p className="chat-impact-legend-note">
+                  <span className="legend-swatch before-swatch" />
+                  {' '}Before chat
+                  <span className="legend-swatch after-swatch" />
+                  {' '}After chat
+                </p>
+                <div className="chat-impact-chart">
+                  {chatImpact.rows.map(({ mood, before, after }, idx) => (
+                    <div key={mood} className="chat-impact-row">
+                      <span className="chat-impact-mood-label">{mood}</span>
+                      <div className="chat-impact-bars">
+                        <div className="chat-impact-bar-group">
+                          <span className="chat-impact-bar-meta">{before}</span>
+                          <div className="bar-track chat-impact-track">
+                            <div
+                              className="bar-fill chat-impact-fill-before"
+                              style={{ width: `${(before / chatImpact.maxBar) * 100}%` }}
+                            />
+                          </div>
+                        </div>
+                        <div className="chat-impact-bar-group">
+                          <span className="chat-impact-bar-meta">{after}</span>
+                          <div className="bar-track chat-impact-track">
+                            <div
+                              className="bar-fill chat-impact-fill-after"
+                              style={{
+                                width: `${(after / chatImpact.maxBar) * 100}%`,
+                                backgroundColor: getMoodColor(mood, idx)
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+
           <div className="chart-row">
             <div className="chart-panel bar-panel">
               <h3>Mood Distribution</h3>
@@ -260,30 +386,32 @@ function MoodTrends() {
             {moods.length === 0 ? (
               <div className="empty-chart">No mood entries yet</div>
             ) : (
-              <div className="activity-table">
+              <div className="activity-table activity-table-recent">
                 <div className="table-header">
                   <span>Mood</span>
                   <span>Date & Time</span>
                 </div>
-                {[...moods].reverse().slice(0, 15).map((entry, i) => (
-                  <div
-                    key={i}
-                    className="table-row hoverable-row"
-                    onMouseEnter={() => setHoveredEntry(i)}
-                    onMouseLeave={() => setHoveredEntry(null)}
-                  >
-                    <span className="mood-badge" style={{ background: getMoodColor(entry.mood, 0) }}>
-                      {entry.mood}
-                      {entry.source === 'chatbot' && <span className="badge-source">chat</span>}
-                    </span>
-                    <span>{new Date(entry.date).toLocaleString()}</span>
-                    {hoveredEntry === i && entry.note && (
-                      <div className="mood-tooltip">
-                        <span className="tooltip-label">Why:</span> {entry.note}
+                {[...moods].reverse().slice(0, 15).map((entry) => {
+                  const key = entry.id || `${entry.date}-${entry.mood}-${entry.source}`;
+                  const noteText = (entry.note || '').trim();
+                  return (
+                    <div key={key} className="activity-entry">
+                      <div className="table-row activity-entry-row">
+                        <span className="mood-badge" style={{ background: getMoodColor(entry.mood, 0) }}>
+                          {entry.mood}
+                          {entry.source === 'chatbot' && <span className="badge-source">chat</span>}
+                        </span>
+                        <span>{new Date(entry.date).toLocaleString()}</span>
                       </div>
-                    )}
-                  </div>
-                ))}
+                      {noteText ? (
+                        <div className="activity-note-block">
+                          <span className="tooltip-label">Why</span>
+                          <p className="activity-note-text">{noteText}</p>
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

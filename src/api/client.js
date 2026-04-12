@@ -110,31 +110,21 @@ export async function getMotivation() {
   return data;
 }
 
-export async function getGoals(credentials) {
-  const res = await fetch(`${API_URL}/goals`, { headers: getHeaders(credentials) });
+export async function getChatMoodPairs(credentials) {
+  const res = await fetch(`${API_URL}/moods/chat-pairs`, { headers: getHeaders(credentials) });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Failed to load goals');
+  if (!res.ok) throw new Error(data.error || 'Failed to load chat mood data');
   return data;
 }
 
-export async function addGoal(credentials, text, target) {
-  const res = await fetch(`${API_URL}/goals`, {
+export async function saveChatMoodPair(credentials, beforeMood, afterMood) {
+  const res = await fetch(`${API_URL}/moods/chat-pair`, {
     method: 'POST',
     headers: getHeaders(credentials),
-    body: JSON.stringify({ text, target })
+    body: JSON.stringify({ beforeMood, afterMood })
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Failed to add goal');
-  return data;
-}
-
-export async function incrementGoal(credentials, id) {
-  const res = await fetch(`${API_URL}/goals/${id}`, {
-    method: 'PATCH',
-    headers: getHeaders(credentials)
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Failed to update goal');
+  if (!res.ok) throw new Error(data.error || 'Failed to save');
   return data;
 }
 

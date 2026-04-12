@@ -34,9 +34,10 @@ cd server && npm install && cd ..
 REACT_APP_API_URL=http://localhost:5001/api
 ```
 
-**Backend** – copy `server/.env.example` to `server/.env`:
+**Backend** – copy `server/.env.example` to `server/.env` and set at least `GROQ_API_KEY`.  
+Use `MONGODB_URI` pointing to local MongoDB or [Atlas](https://mongodb.com/cloud/atlas) so moods and habits survive a server restart. If you omit it, the app uses `mongodb://127.0.0.1:27017` (MongoDB must be running). Only use `MONGODB_URI=memory` for quick tests — that storage is wiped when the server exits.
 ```
-MONGODB_URI=mongodb://127.0.0.1:27017/empathetic-ai
+MONGODB_URI=mongodb://127.0.0.1:27017
 PORT=5001
 GROQ_API_KEY=your_groq_api_key
 ```

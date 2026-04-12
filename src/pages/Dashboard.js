@@ -35,7 +35,6 @@ function Dashboard() {
     { title: 'Mood Tracker', path: '/mood-tracker', desc: 'Log how you feel', icon: '🎭' },
     { title: 'Habit Tracker', path: '/habit-tracker', desc: 'Build healthy routines', icon: '✅' },
     { title: 'Mood Analytics', path: '/mood-trends', desc: 'Insights & trends', icon: '📊' },
-    { title: 'Weekly Goals', path: '/weekly-goals', desc: 'Set and track goals', icon: '🎯' },
     { title: 'Crisis Help', path: '/crisis', desc: 'Resources & hotlines', icon: '🆘' }
   ];
 

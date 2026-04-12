@@ -23,7 +23,6 @@ function Navbar() {
           <Link to="/chatbot">Chat</Link>
           <Link to="/mood-tracker">Mood</Link>
           <Link to="/habit-tracker">Habits</Link>
-          <Link to="/weekly-goals">Goals</Link>
           <Link to="/mood-trends">Analytics</Link>
           <Link to="/crisis" className="crisis-link">Crisis Help</Link>
         </div>

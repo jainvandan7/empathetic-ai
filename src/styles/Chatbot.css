@@ -26,6 +26,202 @@
   min-height: 400px;
 }
 
+.chat-mood-panel {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card-hover);
+  flex-shrink: 0;
+  max-height: min(48vh, 380px);
+  overflow-y: auto;
+}
+
+.chat-mood-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.chat-mood-panel-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.chat-mood-row {
+  margin-top: 0.65rem;
+}
+
+.chat-mood-row-muted .chat-mood-row-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.chat-mood-row-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.35rem;
+}
+
+.chat-mood-chip-selected {
+  border-color: var(--accent) !important;
+  background: var(--accent-subtle) !important;
+  color: var(--text-primary) !important;
+  font-weight: 600;
+}
+
+.chat-mood-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.chat-mood-save-btn {
+  padding: 0.45rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.chat-mood-save-btn:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.chat-mood-save-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.chat-mood-clear-btn {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.chat-mood-clear-btn:hover:not(:disabled) {
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+.chat-mood-saved-msg {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: var(--green);
+}
+
+.chat-mood-saved-msg-error {
+  color: var(--red);
+}
+
+.chat-mood-strip {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card-hover);
+  flex-shrink: 0;
+}
+
+.chat-mood-strip-after {
+  background: var(--accent-subtle);
+}
+
+.chat-mood-strip-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin: 0 0 0.5rem;
+  line-height: 1.4;
+}
+
+.chat-mood-strip-label strong {
+  color: var(--text-primary);
+}
+
+.chat-mood-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chat-mood-chip {
+  padding: 0.25rem 0.55rem;
+  font-size: 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.chat-mood-chip:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.chat-mood-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chat-mood-skip {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.chat-mood-skip:hover {
+  color: var(--text-secondary);
+}
+
+.chat-mood-strip-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.chat-mood-strip-compact.muted {
+  color: var(--text-muted);
+}
+
+.chat-mood-change {
+  font-size: 0.8rem;
+  color: var(--accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  flex-shrink: 0;
+}
+
 .load-more-wrap {
   text-align: center;
   padding: 0.75rem;

@@ -6,7 +6,6 @@ import Chatbot from './pages/Chatbot';
 import MoodTracker from './pages/MoodTracker';
 import HabitTracker from './pages/HabitTracker';
 import MoodTrends from './pages/MoodTrends';
-import WeeklyGoals from './pages/WeeklyGoals';
 import CrisisResources from './pages/CrisisResources';
 
 function App() {
@@ -21,7 +20,6 @@ function App() {
       <Route path="/mood-tracker" element={auth ? <MoodTracker /> : <Navigate to="/" replace />} />
       <Route path="/habit-tracker" element={auth ? <HabitTracker /> : <Navigate to="/" replace />} />
       <Route path="/mood-trends" element={auth ? <MoodTrends /> : <Navigate to="/" replace />} />
-      <Route path="/weekly-goals" element={auth ? <WeeklyGoals /> : <Navigate to="/" replace />} />
       <Route path="/crisis" element={auth ? <CrisisResources /> : <Navigate to="/" replace />} />
     </Routes>
   );
